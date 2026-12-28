@@ -1,0 +1,10 @@
+# RoadSafe AI - Python ML Model API requirements
+# Install using: pip install -r requirements.txt
+
+Flask
+Flask-Cors
+pandas
+numpy==1.26.4
+scikit-learn==1.6.1
+scipy
+joblib

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RoadSafe AI - Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <h2>RoadSafe AI</h2>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="predict.html">Predict</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="safety.html">Safety Tips</a></li>
+        </ul>
+    </nav>
+
+    <section class="prediction-section">
+
+        <h1>Accident Severity Prediction</h1>
+
+        <p>
+            Enter road and weather conditions to predict
+            the possible accident severity.
+        </p>
+
+        <form id="predictionForm">
+
+            <label>Weather Condition</label>
+            <select id="weather" required>
+                <option value="">Select Weather</option>
+                <option value="Clear">Clear</option>
+                <option value="Cloudy">Cloudy</option>
+                <option value="Mostly Cloudy">Mostly Cloudy</option>
+                <option value="Overcast">Overcast</option>
+                <option value="Rain">Rain</option>
+                <option value="Light Rain">Light Rain</option>
+                <option value="Fog">Fog</option>
+            </select>
+
+            <label>Temperature (°F)</label>
+            <input type="number" id="temperature" required>
+
+            <label>Visibility (miles)</label>
+            <input type="number" id="visibility" step="any" required>
+
+            <label>Humidity (%)</label>
+            <input type="number" id="humidity" min="0" max="100" required>
+
+            <label>Wind Speed (mph)</label>
+            <input type="number" id="windSpeed" min="0" step="any" required>
+
+            <label>Amenity</label>
+            <select id="amenity" required>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+            </select>
+
+            <label>Crossing</label>
+            <select id="crossing" required>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+            </select>
+
+            <label>Junction</label>
+            <select id="junction" required>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+            </select>
+
+            <label>Traffic Signal</label>
+            <select id="trafficSignal" required>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+            </select>
+
+            <label>Sunrise / Sunset</label>
+            <select id="sunriseSunset" required>
+                <option value="">Select Time</option>
+                <option value="Day">Day</option>
+                <option value="Night">Night</option>
+            </select>
+
+            <button type="submit" class="btn">
+                Predict Severity
+            </button>
+
+        </form>
+
+        <div id="result"></div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 RoadSafe AI | All Rights Reserved</p>
+    </footer>
+
+    <script src="predict.js"></script>
+
+</body>
+</html>
