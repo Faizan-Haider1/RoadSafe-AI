@@ -13,7 +13,7 @@ model_path = os.path.join(
     os.path.dirname(__file__),
     "..",
     "model",
-    "roadsafe_severity_model.joblib"
+    "roadsafe_severity_model_compressed.joblib"
 )
 
 model = joblib.load(model_path)
