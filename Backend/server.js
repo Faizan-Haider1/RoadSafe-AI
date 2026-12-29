@@ -137,9 +137,21 @@ app.get("/road_conditions", async (req, res) => {
     }
 
 });
+function checkRoadCondition(req, res, next) {
+    const body = req.body || {};
+    const texts = ["weather_condition", "sunrise_sunset"];
+    const numbers = ["temperature", "visibility", "humidity", "wind_speed"];
+    const booleans = ["amenity", "crossing", "junction", "traffic_signal"];
 
+    if (texts.some(f => typeof body[f] !== "string" || !body[f]) ||
+        numbers.some(f => typeof body[f] !== "number") ||
+        booleans.some(f => typeof body[f] !== "boolean")) {
+        return res.status(400).send("Missing or invalid road condition data");
+    }
+    next();
+}
 // POST: Add New Road Condition
-app.post("/road_conditions", async (req, res) => {
+app.post("/road_conditions",checkRoadCondition, async (req, res) => {
 
     try {
         const {
@@ -187,7 +199,7 @@ app.post("/road_conditions", async (req, res) => {
 });
 
 // PUT: Update Road Condition
-app.put("/road_conditions/:id", async (req, res) => {
+app.put("/road_conditions/:id",checkRoadCondition, async (req, res) => {
 
     try {
         const {
