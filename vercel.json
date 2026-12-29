@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "Python/app.py": {
-      "includeFiles": "model/**"
-    }
-  }
-}
