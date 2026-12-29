@@ -25,7 +25,7 @@ form.addEventListener("submit", async function(event) {
 
     try {
 
-        let response = await fetch("http://127.0.0.1:5000/predict", {
+        let response = await fetch("https://roadsafe-ai-ml-api.vercel.app/predict", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -55,7 +55,7 @@ let conditionData = {
 };
 
 let conditionResponse = await fetch(
-    "http://localhost:3000/road_conditions",
+    "https://roadsafe-ai-backend.vercel.app/road_conditions",
     {
         method: "POST",
         headers: {
@@ -73,7 +73,7 @@ if (!conditionResponse.ok) {
 
 // Save Prediction in PostgreSQL
 let predictionResponse = await fetch(
-    "http://localhost:3000/predictions",
+    "https://roadsafe-ai-backend.vercel.app/predictions",
     {
         method: "POST",
         headers: {
