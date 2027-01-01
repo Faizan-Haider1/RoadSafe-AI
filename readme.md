@@ -1,253 +1,165 @@
-# RoadSafe AI --- Accident Severity Predictor
+# RoadSafe AI: Accident Severity Predictor
 
-RoadSafe AI is a student web project that uses road and weather details
-to predict an accident severity class (1--4). It also saves the entered
-conditions and prediction in PostgreSQL.
+RoadSafe AI is a web application that predicts an accident severity class (1 to 4) from road and weather details, and saves the entered conditions and result in PostgreSQL.
 
-> **Important:** The dataset contains accidents that already happened.
-> The model predicts severity patterns in historical accident records.
-> It does not predict the chance of an accident happening or guarantee
-> road safety.
+> **Note:** The model learns severity patterns from accidents that already happened. It does not predict whether an accident will happen or guarantee road safety.
 
-## 1. Project Flow
+## Live Links
 
-``` text
-Kaggle US Accidents Dataset
-        ↓
-Data cleaning and feature selection
-        ↓
-Train and test Random Forest model
-(with class-balancing preparation)
-        ↓
-Evaluate model performance
-        ↓
-Save trained model (.joblib)
-        ↓
-Load model in Python Flask API
-        ↓
-User enters road/weather details on website
-        ↓
-JavaScript sends data to Flask
-        ↓
-Model predicts severity (1–4)
-        ↓
-Website displays result
-        ↓
-JavaScript sends conditions and result to Express
-        ↓
-Express saves records in PostgreSQL
-```
+- Website: https://road-safe-ai-beta.vercel.app/index.html
+- Express API: https://roadsafe-ai-backend.vercel.app/welcome
+- Flask ML API: https://roadsafe-ai-ml-api.vercel.app/
 
-## 2. Website Pages
+## Pages
 
--   `index.html` --- Home page
--   `predict.html` --- Prediction form
--   `about.html` --- Project information
--   `contact.html` --- Contact form
--   `safety.html` --- Road safety tips and images
+- `index.html`: Home
+- `predict.html`: Prediction form
+- `about.html`: Project information
+- `contact.html`: Contact form
+- `safety.html`: Road safety tips
 
-## 3. Technologies
+## Technologies
 
--   HTML, CSS, JavaScript --- Frontend
--   Python, Flask, pandas, joblib --- ML prediction API
--   Random Forest --- Severity prediction model
--   Node.js, Express --- REST backend
--   PostgreSQL, pgAdmin --- Database
--   Kaggle Notebook --- Dataset preparation and model training
--   VS Code --- Project development
+- Frontend: HTML, CSS, JavaScript, Bootstrap
+- Backend: Node.js, Express
+- ML API: Python, Flask, scikit-learn, imbalanced-learn (Random Forest)
+- Database: PostgreSQL (hosted on Supabase)
+- Deployment: Vercel
 
-## 4. Dataset and Model
+## How It Works
 
-**Dataset:** US Accidents from Kaggle\
-Link: https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents
+1. The user fills in the form on `predict.html`.
+2. The Flask API returns the predicted severity.
+3. The Express API saves the road conditions and then the prediction.
+4. The page shows the result.
+
+Dataset: [US Accidents (Kaggle)](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents)
+
+## Dataset and Model Training
 
 **Target:** `Severity` (1, 2, 3, 4)
 
-**Input features:** `Weather_Condition`, `Temperature(F)`,
-`Visibility(mi)`, `Humidity(%)`, `Wind_Speed(mph)`, `Amenity`,
-`Crossing`, `Junction`, `Traffic_Signal`, `Sunrise_Sunset`
+**Input features:** `Weather_Condition`, `Temperature(F)`, `Visibility(mi)`, `Humidity(%)`, `Wind_Speed(mph)`, `Amenity`, `Crossing`, `Junction`, `Traffic_Signal`, `Sunrise_Sunset`
 
-Training steps: 1. Load and clean the dataset. 2. Select the 10 input
-features and Severity target. 3. Split data into training and testing
-sets. 4. Apply the class-balancing method used in the final notebook. 5.
-Train Random Forest and evaluate it using accuracy, macro F1, balanced
-accuracy, and a classification report. 6. Save the trained model as
-`roadsafe_severity_model.joblib` and place it in the `model/` folder.
+1. Load and clean the dataset.
+2. Select the 10 input features and the Severity target.
+3. Split the data into training and testing sets.
+4. Apply the class-balancing method (SMOTE) to handle unequal severity classes.
+5. Train a Random Forest model and evaluate it using accuracy, macro F1, balanced accuracy and a classification report.
+6. Save the trained model with joblib in the `model/` folder. The deployed API uses `roadsafe_severity_model_compressed.joblib`.
 
-Use the final Kaggle notebook for exact training code and reported
-scores.
+Exact training code and scores are in the final Kaggle notebook.
 
-## 5. Database
+## Database
 
-**Database name:** `RoadSafeAI`
+| Table | Columns | Related to |
+|---|---|---|
+| `users` | `user_id` (PK), `full_name`, `email`, `password_hash`, `created_at` | |
+| `road_conditions` | `condition_id` (PK), `user_id` (FK), `weather_condition`, `temperature`, `visibility`, `humidity`, `wind_speed`, `amenity`, `crossing`, `junction`, `traffic_signal`, `sunrise_sunset` | `users` |
+| `predictions` | `prediction_id` (PK), `condition_id` (FK), `predicted_severity`, `created_at` | `road_conditions` |
+| `safety_reports` | `report_id` (PK), `user_id` (FK), `prediction_id` (FK), `message`, `created_at` | `users`, `predictions` |
 
-  Table               Stores
-  ------------------- ---------------------------------------------------------
-  `users`             User name, email, password hash field, and created date
-  `road_conditions`   Weather and road values entered for prediction
-  `predictions`       Predicted severity, condition ID, and date
-  `safety_reports`    Report message linked to user/prediction
+`user_id` in `road_conditions` is empty for website predictions because there is no login system.
 
-Primary keys identify each record. Foreign keys connect related records.
-A prediction is linked to the road condition used for it. In the current
-prediction flow, `user_id` may be `NULL` because a full login system is
-not implemented.
+## Setup
 
-## 6. How to Run
+Requirements: Git, Node.js, Python 3.12 and PostgreSQL.
 
-### Start Flask ML API
+### 1. Download the project
 
-From the main project folder, activate the Python environment:
-
-``` powershell
-.\venv\Scripts\Activate.ps1
-python python/app.py
+```bash
+git clone https://github.com/Faizan-Haider1/RoadSafe-AI.git
+cd RoadSafe-AI
 ```
 
-Flask runs at `http://127.0.0.1:5000`. Keep this terminal open.
+### 2. Create the database
 
-### Start Express Backend
+Create a PostgreSQL database with the four tables listed above.
 
-Open a second terminal:
+### 3. Start the Express API
 
-``` powershell
-cd backend
+Create a file named `.env` inside the `Backend` folder:
+
+```
+DB_USER=your_user
+DB_HOST=localhost
+DB_NAME=your_database
+DB_PASSWORD=your_password
+DB_PORT=5432
+```
+
+Then run:
+
+```bash
+cd Backend
 npm install
 npm start
 ```
 
-Express runs at `http://localhost:3000`. Keep this terminal open.
+It runs at `http://localhost:3000`.
 
-### Open the website
+### 4. Start the Flask API
 
-Open `index.html` in a browser or use VS Code Live Server. Go to
-Prediction, enter values, and submit the form. The model result should
-appear, and the conditions and prediction should be saved in PostgreSQL.
+In a second terminal, from the main project folder:
 
-## 7. API Endpoints
+```bash
+pip install -r requirements.txt
+python Python/app.py
+```
 
-### Flask --- `http://127.0.0.1:5000`
+It runs at `http://127.0.0.1:5000`.
 
-  Method   Endpoint     Purpose
-  -------- ------------ ---------------------------
-  GET      `/`          Check ML API status
-  POST     `/predict`   Predict accident severity
+### 5. Open the website
 
-Example request for `/predict`:
+Open `index.html` in a browser. `predict.js` uses the deployed APIs. To use your local APIs, change its three addresses to the local ones above.
 
-``` json
+## API Endpoints
+
+### Flask API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Check that the API is running |
+| POST | `/predict` | Predict accident severity |
+
+Example request body for `/predict`:
+
+```json
 {
-  "Weather_Condition": "Clear",
-  "Temperature(F)": 75,
-  "Visibility(mi)": 10,
-  "Humidity(%)": 45,
-  "Wind_Speed(mph)": 5,
+  "Weather_Condition": "Rain",
+  "Temperature(F)": 60,
+  "Visibility(mi)": 2,
+  "Humidity(%)": 80,
+  "Wind_Speed(mph)": 10,
   "Amenity": false,
   "Crossing": false,
-  "Junction": false,
-  "Traffic_Signal": true,
-  "Sunrise_Sunset": "Day"
+  "Junction": true,
+  "Traffic_Signal": false,
+  "Sunrise_Sunset": "Night"
 }
 ```
 
-Example response:
+### Express API
 
-``` json
-{
-  "success": true,
-  "predicted_severity": 2,
-  "message": "Prediction completed successfully"
-}
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/welcome` | Check the backend |
+| GET | `/test-db` | Check the database connection |
+| GET | `/users` | List users |
+| POST | `/users` | Add a user |
+| PUT | `/users/:id` | Update a user |
+| DELETE | `/users/:id` | Delete a user |
+| GET | `/road_conditions` | List road conditions |
+| POST | `/road_conditions` | Add road conditions |
+| PUT | `/road_conditions/:id` | Update road conditions |
+| DELETE | `/road_conditions/:id` | Delete road conditions |
+| GET | `/predictions` | List predictions |
+| POST | `/predictions` | Add a prediction |
+| PUT | `/predictions/:id` | Update a prediction |
+| DELETE | `/predictions/:id` | Delete a prediction |
 
-### Express --- `http://localhost:3000`
+## Student
 
-  ------------------------------------------------------------------------
-  Method                  Endpoint                 Purpose
-  ----------------------- ------------------------ -----------------------
-  GET                     `/welcome`               Check backend
-
-  GET                     `/test-db`               Check database
-                                                   connection
-
-  GET / POST / PUT /      `/users` and             Users CRUD
-  DELETE                  `/users/:id`             
-
-  GET / POST / PUT /      `/road_conditions` and   Road conditions CRUD
-  DELETE                  `/road_conditions/:id`   
-
-  GET / POST / PUT /      `/predictions` and       Predictions CRUD
-  DELETE                  `/predictions/:id`       
-  ------------------------------------------------------------------------
-
-For POST and PUT requests, send JSON with the
-`Content-Type: application/json` header. Use Postman to test these
-routes.
-
-## 8. Gemini Prompts for Safety Images
-
-Save generated images in the `Images/` folder using these names.
-
--   **helmet.jpg:** Realistic motorcycle rider wearing a properly
-    fastened helmet, safe riding, daylight, landscape 4:3, no text or
-    watermark.
--   **seatbelt.jpg:** Realistic car driver wearing a seat belt across
-    the chest inside a modern vehicle, landscape 4:3, no text or
-    watermark.
--   **weather.jpg:** Car driving carefully on a wet road during light
-    rain, cloudy weather, landscape 4:3, no text or watermark.
--   **speed-limit.jpg:** Car travelling safely on a highway with a
-    visible speed limit sign, daylight, landscape 4:3, no text or
-    watermark.
--   **phone-safety.jpg:** View inside a car showing driver focused on
-    road, both hands on steering wheel, phone placed away, landscape
-    4:3, no text or watermark.
-
-## 9. Teacher Requirements Checklist
-
-  -----------------------------------------------------------------------
-  Requirement                         Status
-  ----------------------------------- -----------------------------------
-  HTML, CSS, JavaScript frontend      Completed
-
-  5 frontend pages                    Completed
-
-  Node.js and Express REST backend    Completed
-
-  PostgreSQL with 4 related tables    Completed
-  and PKs                             
-
-  CRUD for at least 3 tables          Completed
-
-  SRS (about 3--4 pages)              Created
-
-  ERD                                 Created
-
-  Dataset link                        Included
-
-  Kaggle model training               Completed; keep final notebook
-
-  Separate ML integration file        `python/app.py`
-
-  Model integrated in VS Code         Completed locally
-
-  Bootstrap                           Check/add if strictly required;
-                                      current pages may use plain
-                                      HTML/CSS
-
-  GitHub upload                       To do / verify
-
-  Vercel deployment                   To do / verify
-  -----------------------------------------------------------------------
-
-**Deployment note:** Vercel can host the frontend, but Flask, Express,
-and PostgreSQL also need hosting for online predictions and database
-saving. Do not upload passwords or private credentials to GitHub.
-Exclude `venv/` and `node_modules/`.
-
-## 10. Project Details
-
--   **Project:** RoadSafe AI --- Accident Severity Predictor
--   **Student:** Syed Faizan Haider Abdi
--   **Program:** BS Software Engineering
--   **Institute:** Kohat University of Science & Technology (KUST)
+- **Name:** Syed Faizan Haider Abdi
+- **Program:** BS Software Engineering
+- **Institute:** Kohat University of Science & Technology (KUST)
